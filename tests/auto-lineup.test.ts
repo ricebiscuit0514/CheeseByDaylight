@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest"
-import { autoLineupRosterOnScore, autoLineupRosterOnCancel } from "@/lib/scoreboard-order-hint"
+import {
+  autoLineupRosterOnScore,
+  autoLineupRosterOnCancel,
+  getNextExpectedPlayer,
+  resolveFirstAttackerOnScore,
+  resolveFirstAttackerOnCancel,
+} from "@/lib/scoreboard-order-hint"
 
 type TestPlayer = {
   id: string
@@ -165,6 +171,207 @@ describe("autoLineupRosterOnCancel", () => {
     ]
     const result = autoLineupRosterOnCancel(roster, "NON_EXISTENT")
     expect(result).toEqual(roster)
+  })
+})
+
+describe("getNextExpectedPlayer after drag reorder", () => {
+  it("keeps next player at the top unplayed player (A2) when scored first-attacker (A1) is dragged down to 3rd", () => {
+    // A1 and B1 played, then A1 was dragged to slot 2: [A2, A3, A1(played), A4]
+    const thomas: TestPlayer[] = [
+      { id: "A2", name: "A2", kills: 0, played: false },
+      { id: "A3", name: "A3", kills: 0, played: false },
+      { id: "A1", name: "A1", kills: 3, played: true },
+      { id: "A4", name: "A4", kills: 0, played: false },
+    ]
+    const ada: TestPlayer[] = [
+      { id: "B1", name: "B1", kills: 2, played: true },
+      { id: "B2", name: "B2", kills: 0, played: false },
+      { id: "B3", name: "B3", kills: 0, played: false },
+      { id: "B4", name: "B4", kills: 0, played: false },
+    ]
+
+    expect(getNextExpectedPlayer(thomas, ada, "thomas")).toEqual({
+      playerId: "A2",
+      team: "thomas",
+    })
+
+    // After A2 scores, next must be B2 (not A3)
+    const thomasAfterA2 = autoLineupRosterOnScore(thomas, "A2", {
+      kills: 4,
+      played: true,
+    })
+    expect(getNextExpectedPlayer(thomasAfterA2, ada, "thomas")).toEqual({
+      playerId: "B2",
+      team: "ada",
+    })
+
+    // After B2 scores, next must be A3 -> B3 -> A4 -> B4
+    const adaAfterB2 = autoLineupRosterOnScore(ada, "B2", {
+      kills: 1,
+      played: true,
+    })
+    expect(getNextExpectedPlayer(thomasAfterA2, adaAfterB2, "thomas")).toEqual({
+      playerId: "A3",
+      team: "thomas",
+    })
+  })
+
+  it("does not break alternating order when two played players swap positions", () => {
+    const thomas: TestPlayer[] = [
+      { id: "A2", name: "A2", kills: 2, played: true },
+      { id: "A1", name: "A1", kills: 3, played: true },
+      { id: "A3", name: "A3", kills: 0, played: false },
+      { id: "A4", name: "A4", kills: 0, played: false },
+    ]
+    const ada: TestPlayer[] = [
+      { id: "B1", name: "B1", kills: 1, played: true },
+      { id: "B2", name: "B2", kills: 0, played: false },
+      { id: "B3", name: "B3", kills: 0, played: false },
+      { id: "B4", name: "B4", kills: 0, played: false },
+    ]
+
+    expect(getNextExpectedPlayer(thomas, ada, "thomas")).toEqual({
+      playerId: "B2",
+      team: "ada",
+    })
+  })
+})
+
+describe("first-attacker resolution on cancel and re-score", () => {
+  const makeMatch = () => ({
+    thomas: [
+      { id: "A1", name: "A1", kills: 3, played: true },
+      { id: "A2", name: "A2", kills: 0, played: false },
+      { id: "A3", name: "A3", kills: 0, played: false },
+      { id: "A4", name: "A4", kills: 0, played: false },
+    ] as TestPlayer[],
+    ada: [
+      { id: "B1", name: "B1", kills: 2, played: true },
+      { id: "B2", name: "B2", kills: 0, played: false },
+      { id: "B3", name: "B3", kills: 0, played: false },
+      { id: "B4", name: "B4", kills: 0, played: false },
+    ] as TestPlayer[],
+  })
+
+  it("keeps first-attack on team A when A1 is cancelled before scoring A3, then locks onto A3", () => {
+    const { thomas, ada } = makeMatch()
+    const firstAttackerId = "A1"
+
+    // Step 1: cancel A1
+    const thomasAfterCancel = autoLineupRosterOnCancel(thomas, "A1")
+    const afterCancelFirst = resolveFirstAttackerOnCancel(
+      thomasAfterCancel,
+      ada,
+      "thomas",
+      "A1",
+      firstAttackerId,
+    )
+    expect(afterCancelFirst).toBe("A1")
+    expect(getNextExpectedPlayer(thomasAfterCancel, ada, "thomas")).toEqual({
+      playerId: "A1",
+      team: "thomas",
+    })
+
+    // Step 2: score A3 -> first attacker becomes A3 and next player is A2
+    const afterRescoreFirst = resolveFirstAttackerOnScore(
+      thomasAfterCancel,
+      ada,
+      "thomas",
+      "A3",
+      afterCancelFirst,
+    )
+    const thomasAfterA3 = autoLineupRosterOnScore(thomasAfterCancel, "A3", {
+      kills: 4,
+      played: true,
+    })
+
+    expect(afterRescoreFirst).toBe("A3")
+    expect(thomasAfterA3.map((p) => p.id)).toEqual(["A3", "A2", "A1", "A4"])
+    expect(getNextExpectedPlayer(thomasAfterA3, ada, "thomas")).toEqual({
+      playerId: "A2",
+      team: "thomas",
+    })
+  })
+
+  it("transfers first-attacker to B1 if B2 is newly scored while A still has 0 played", () => {
+    const { thomas, ada } = makeMatch()
+    const thomasAfterCancel = autoLineupRosterOnCancel(thomas, "A1")
+    const afterCancelFirst = resolveFirstAttackerOnCancel(
+      thomasAfterCancel,
+      ada,
+      "thomas",
+      "A1",
+      "A1",
+    )
+
+    // Updating B1's own score does not steal first-attacker prematurely
+    expect(
+      resolveFirstAttackerOnScore(
+        thomasAfterCancel,
+        ada,
+        "ada",
+        "B1",
+        afterCancelFirst,
+      ),
+    ).toBe("A1")
+
+    // Scoring a second player on B (B2) while A has 0 played transfers first-attacker to B1
+    expect(
+      resolveFirstAttackerOnScore(
+        thomasAfterCancel,
+        ada,
+        "ada",
+        "B2",
+        afterCancelFirst,
+      ),
+    ).toBe("B1")
+  })
+
+  it("transfers first-attacker to A3 when A3 is scored before cancelling A1", () => {
+    const { thomas, ada } = makeMatch()
+    const firstAfterA3 = resolveFirstAttackerOnScore(
+      thomas,
+      ada,
+      "thomas",
+      "A3",
+      "A1",
+    )
+    expect(firstAfterA3).toBe("A1")
+
+    const thomasAfterA3 = autoLineupRosterOnScore(thomas, "A3", {
+      kills: 4,
+      played: true,
+    })
+    const thomasAfterCancel = autoLineupRosterOnCancel(thomasAfterA3, "A1")
+    const firstAfterCancel = resolveFirstAttackerOnCancel(
+      thomasAfterCancel,
+      ada,
+      "thomas",
+      "A1",
+      firstAfterA3,
+    )
+    expect(firstAfterCancel).toBe("A3")
+  })
+
+  it("resets firstAttackerId to null when the only scored player in the match is cancelled", () => {
+    const thomas: TestPlayer[] = [
+      { id: "A1", name: "A1", kills: 3, played: true },
+      { id: "A2", name: "A2", kills: 0, played: false },
+    ]
+    const ada: TestPlayer[] = [
+      { id: "B1", name: "B1", kills: 0, played: false },
+      { id: "B2", name: "B2", kills: 0, played: false },
+    ]
+    const thomasAfterCancel = autoLineupRosterOnCancel(thomas, "A1")
+    expect(
+      resolveFirstAttackerOnCancel(
+        thomasAfterCancel,
+        ada,
+        "thomas",
+        "A1",
+        "A1",
+      ),
+    ).toBeNull()
   })
 })
 
