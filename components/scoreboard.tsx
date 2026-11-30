@@ -40,6 +40,9 @@ import {
   getFirstOutOfOrderPlayerId,
   autoLineupRosterOnScore,
   autoLineupRosterOnCancel,
+  getNextExpectedPlayer,
+  resolveFirstAttackerOnScore,
+  resolveFirstAttackerOnCancel,
   DRAG_HINT_SEEN_4V4_KEY,
 } from "@/lib/scoreboard-order-hint"
 import { useScoreboardRoom } from "@/hooks/use-scoreboard-room"
@@ -212,75 +215,6 @@ function detectComebackWin(
 
 
 
-/** 선공 선수가 로스터 1번이 아닐 때, 해당 팀 출전 순서를 선공 기준으로 회전 */
-function orderTeamRosterForFirstAttacker(
-  roster: Player[],
-  firstAttackerId: string | null,
-): Player[] {
-  if (!firstAttackerId) return roster
-  const index = roster.findIndex((player) => player.id === firstAttackerId)
-  if (index <= 0) return roster
-  return [...roster.slice(index), ...roster.slice(0, index)]
-}
-
-/**
- * 로스터 순서·선공 기준 이상적 교대 출전 순서 (A1→B1→A2→B2…).
- * 순서를 건너뛴 입력이 있어도, 미출전 중 시퀀스상 가장 앞 선수를 다음 차례로 잡는다.
- */
-function buildIdealPlayOrder(
-  thomas: Player[],
-  ada: Player[],
-  firstAttackTeam: Team | null,
-  firstAttackerId: string | null,
-): Array<{ playerId: string; team: Team }> {
-  const firstTeam = firstAttackTeam ?? "thomas"
-  const secondTeam: Team = firstTeam === "thomas" ? "ada" : "thomas"
-  const firstRosterRaw = firstTeam === "thomas" ? thomas : ada
-  const secondRoster = secondTeam === "thomas" ? thomas : ada
-  const firstRoster = orderTeamRosterForFirstAttacker(
-    firstRosterRaw,
-    firstAttackerId && firstRosterRaw.some((player) => player.id === firstAttackerId)
-      ? firstAttackerId
-      : null,
-  )
-
-  const maxLen = Math.max(firstRoster.length, secondRoster.length)
-  const sequence: Array<{ playerId: string; team: Team }> = []
-  for (let index = 0; index < maxLen; index += 1) {
-    if (index < firstRoster.length) {
-      sequence.push({ playerId: firstRoster[index].id, team: firstTeam })
-    }
-    if (index < secondRoster.length) {
-      sequence.push({ playerId: secondRoster[index].id, team: secondTeam })
-    }
-  }
-  return sequence
-}
-
-function getNextExpectedPlayer(
-  thomas: Player[],
-  ada: Player[],
-  firstAttackTeam: Team | null,
-  firstAttackerId: string | null,
-): { playerId: string; team: Team } | null {
-  const hasAnyPlayed =
-    thomas.some((player) => player.played) || ada.some((player) => player.played)
-  if (!firstAttackTeam && !hasAnyPlayed) return null
-
-  const playedById = new Map(
-    [...thomas, ...ada].map((player) => [player.id, player.played]),
-  )
-  for (const slot of buildIdealPlayOrder(
-    thomas,
-    ada,
-    firstAttackTeam,
-    firstAttackerId,
-  )) {
-    if (!playedById.get(slot.playerId)) return slot
-  }
-  return null
-}
-
 /** 에이스 결정전 등 — 총 출전 횟수 홀짝으로 차례 팀을 판단 (기존 방식) */
 function computeTurnByPlayCount(
   thomas: Player[],
@@ -344,7 +278,6 @@ function resolveShouldShowAceProceedDock(
       thomas,
       ada,
       firstAttackTeam,
-      firstAttackerId,
     )?.team ?? null
   const cold = computeCold(thomas, ada, turn, thomasName, adaName)
   return cold.status === "gameover" && cold.winnerName === "tie"
@@ -936,8 +869,8 @@ export function Scoreboard() {
     () =>
       isAceMatchMode
         ? null
-        : getNextExpectedPlayer(thomas, ada, firstAttackTeam, firstAttackerId),
-    [thomas, ada, firstAttackTeam, firstAttackerId, isAceMatchMode],
+        : getNextExpectedPlayer(thomas, ada, firstAttackTeam),
+    [thomas, ada, firstAttackTeam, isAceMatchMode],
   )
 
   const turn: Team | null = useMemo(() => {
@@ -1510,10 +1443,16 @@ export function Scoreboard() {
       setPrevKillsMap((prev) => ({ ...prev, [playerId]: 0 }))
       setAnim((a) => ({ ...a, [playerId]: (a[playerId] ?? 0) + 1 }))
     }
-    if (!hasAnyScore) {
-      setFirstAttackerId(playerId)
+    if (isAceMatchMode) {
+      if (!hasAnyScore) {
+        setFirstAttackerId(playerId)
+      } else {
+        setFirstAttackerId((prev) => prev ?? playerId)
+      }
     } else {
-      setFirstAttackerId((prev) => prev ?? playerId)
+      setFirstAttackerId((prev) =>
+        resolveFirstAttackerOnScore(thomas, ada, team, playerId, prev),
+      )
     }
   }
 
@@ -1561,27 +1500,9 @@ export function Scoreboard() {
       const nextThomas = team === "thomas" ? nextTeamRoster : thomas
       const nextAda = team === "ada" ? nextTeamRoster : ada
 
-      const thomasPlayed = nextThomas.filter((p) => p.played)
-      const adaPlayed = nextAda.filter((p) => p.played)
-
-      if (thomasPlayed.length === 0 && adaPlayed.length === 0) {
-        setFirstAttackerId(null)
-      } else if (firstAttackerId === playerId) {
-        // 취소된 선수가 선공 선수였던 경우, 남아있는 출전자에게 선공 승계
-        if (team === "thomas") {
-          if (thomasPlayed.length > 0) {
-            setFirstAttackerId(thomasPlayed[0].id)
-          } else if (adaPlayed.length > 0) {
-            setFirstAttackerId(adaPlayed[0].id)
-          }
-        } else {
-          if (adaPlayed.length > 0) {
-            setFirstAttackerId(adaPlayed[0].id)
-          } else if (thomasPlayed.length > 0) {
-            setFirstAttackerId(thomasPlayed[0].id)
-          }
-        }
-      }
+      setFirstAttackerId((prev) =>
+        resolveFirstAttackerOnCancel(nextThomas, nextAda, team, playerId, prev),
+      )
     }
   }
 
@@ -1596,7 +1517,7 @@ export function Scoreboard() {
       const next = [...prev]
       const [moved] = next.splice(from, 1)
       next.splice(to, 0, moved)
-      if (firstAttackTeam === team && next.length > 0 && !hasAnyScore) {
+      if (firstAttackTeam === team && next.length > 0 && !next.some((p) => p.played)) {
         setFirstAttackerId(next[0].id)
       }
       return next
@@ -1619,7 +1540,7 @@ export function Scoreboard() {
         const randomIndex = Math.floor(Math.random() * (index + 1))
         ;[shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]]
       }
-      if (firstAttackTeam === team && shuffled.length > 0 && !hasAnyScore) {
+      if (firstAttackTeam === team && shuffled.length > 0 && !shuffled.some((p) => p.played)) {
         setFirstAttackerId(shuffled[0].id)
       }
       return shuffled
