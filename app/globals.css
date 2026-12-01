@@ -235,6 +235,23 @@
   }
 }
 
+/* Scale rem-based scoreboard layout up proportionally on QHD/4K viewports. */
+@media (min-width: 2200px) and (min-height: 1100px) {
+  html {
+    font-size: 125%;
+  }
+}
+@media (min-width: 2800px) and (min-height: 1450px) {
+  html {
+    font-size: 156.25%;
+  }
+}
+@media (min-width: 3400px) and (min-height: 1800px) {
+  html {
+    font-size: 187.5%;
+  }
+}
+
 /* Premium asymmetric-horror combat system */
 .trial-arena { background-color: var(--background); background-image: url("/images/lullaby-of-the-dark-key-art.webp"); background-position: center center; background-size: cover; background-repeat: no-repeat; }
 .trial-arena::before { content: ""; position: absolute; inset: 0; background-color: rgba(0, 0, 0, var(--arena-overlay-opacity, 0.9)); transition: background-color 0.3s ease; }
@@ -2366,7 +2383,7 @@ input[type="number"] {
   z-index: 1;
   display: flex;
   width: 100%;
-  max-width: 1440px;
+  max-width: 90rem;
   flex-direction: column;
   align-items: center;
   gap: 0.65rem;
