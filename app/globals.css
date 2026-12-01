@@ -235,25 +235,20 @@
   }
 }
 
-/* Scale rem-based layout up (+10% on FHD+, plus QHD/4K viewport scaling). */
-@media (min-width: 1700px) and (min-height: 880px) {
-  html {
-    font-size: 110%;
-  }
-}
+/* Scale rem-based layout up proportionally on QHD/4K viewports (FHD stays 100%). */
 @media (min-width: 2200px) and (min-height: 1100px) {
   html {
-    font-size: 137.5%;
+    font-size: 125%;
   }
 }
 @media (min-width: 2800px) and (min-height: 1450px) {
   html {
-    font-size: 171.875%;
+    font-size: 156.25%;
   }
 }
 @media (min-width: 3400px) and (min-height: 1800px) {
   html {
-    font-size: 206.25%;
+    font-size: 187.5%;
   }
 }
 

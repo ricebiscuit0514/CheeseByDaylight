@@ -2256,7 +2256,7 @@ export function Scoreboard() {
         onAuctionResult={handleAuctionResult}
       />
 
-      <div className="relative mx-auto flex min-h-screen max-w-[90rem] flex-col px-3 py-3 pb-12 sm:px-4 md:px-6 md:pt-[1.7045rem] md:pb-14">
+      <div className="relative mx-auto flex min-h-screen max-w-[90rem] flex-col px-3 py-3 pb-12 sm:px-4 md:px-6 md:py-4 md:pb-14">
         {/* editable team titles & floating coin toss widget (normal 4v4) */}
         {!isAceMatchMode && (
           <div className="relative border-b border-foreground/10 pb-4">
@@ -2550,7 +2550,7 @@ export function Scoreboard() {
         </div>
 
         {/* cold game warning / result */}
-        <div className="cold-game-box mt-9 md:mt-12 mb-3">
+        <div className="cold-game-box mt-6 md:mt-7 mb-3">
           {isAceMatchMode ? (
             aceMatchWarning && (
               <>
