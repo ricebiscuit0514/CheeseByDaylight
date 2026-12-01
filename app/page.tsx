@@ -118,7 +118,7 @@ export default function LandingPage() {
             width={600}
             height={360}
             onClick={handleLogoClick}
-            className="w-[320px] sm:w-[420px] md:w-[500px] h-auto object-contain mix-blend-screen drop-shadow-[0_0_30px_rgba(234,179,8,0.35)] transition-transform duration-300 hover:scale-105 cursor-pointer active:scale-95"
+            className="w-[20rem] sm:w-[26.25rem] md:w-[31.25rem] h-auto object-contain mix-blend-screen drop-shadow-[0_0_30px_rgba(234,179,8,0.35)] transition-transform duration-300 hover:scale-105 cursor-pointer active:scale-95"
             priority
           />
         </div>
@@ -150,7 +150,7 @@ export default function LandingPage() {
       {/* Bottom Center Semi-Transparent Unofficial Disclaimer Notice */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none text-center hidden sm:block">
         <p
-          className="text-[11px] sm:text-[12px] text-neutral-500/60 tracking-wide whitespace-nowrap"
+          className="text-[0.6875rem] sm:text-[0.75rem] text-neutral-500/60 tracking-wide whitespace-nowrap"
           style={{ fontFamily: "var(--font-s-core)", fontWeight: 300 }}
         >
           치지직 및 데드 바이 데이라이트와 관련이 없는 비공식 프로그램입니다
@@ -161,10 +161,10 @@ export default function LandingPage() {
       <footer className="absolute bottom-5 right-6 md:bottom-7 md:right-8 z-20 flex flex-col items-end text-right space-y-2 pointer-events-auto select-none brightness-[0.7]">
         {/* Program Description */}
         <p
-          className="text-[11px] sm:text-[12px] text-neutral-300/90 leading-tight max-w-xs sm:max-w-none"
+          className="text-[0.6875rem] sm:text-[0.75rem] text-neutral-300/90 leading-tight max-w-xs sm:max-w-none"
           style={{ fontFamily: "var(--font-s-core)", fontWeight: 300 }}
         >
-          <span className="text-[#fcbf30] text-[13px] sm:text-[15px] inline-block mr-1">치즈 바이 데이라이트 | 치바데</span>
+          <span className="text-[#fcbf30] text-[0.8125rem] sm:text-[0.9375rem] inline-block mr-1">치즈 바이 데이라이트 | 치바데</span>
           는 데드 바이 데이라이트 커스텀 게임 진행 보조 프로그램입니다
         </p>
 
@@ -185,7 +185,7 @@ export default function LandingPage() {
           />
         </a>
 
-        <AppVersion className="pt-0.5 text-[12px] sm:text-[14px]" />
+        <AppVersion className="pt-0.5 text-[0.75rem] sm:text-[0.875rem]" />
       </footer>
     </main>
   )

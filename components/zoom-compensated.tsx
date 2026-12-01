@@ -1,6 +1,6 @@
 "use client"
 
-import type { CSSProperties, ReactNode } from "react"
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 import { useBrowserZoom } from "@/hooks/use-browser-zoom"
 import { cn } from "@/lib/utils"
 
@@ -10,13 +10,26 @@ type ZoomCompensatedProps = {
   origin?: CSSProperties["transformOrigin"]
 }
 
+const CENTER_BOOST_MEDIA = "(min-width: 1700px) and (min-height: 880px)"
+
 export function ZoomCompensated({
   children,
   className,
   origin = "bottom left",
 }: ZoomCompensatedProps) {
   const browserZoom = useBrowserZoom()
-  const needsCompensation = Math.abs(browserZoom - 1) > 0.01
+  const [centerBoost, setCenterBoost] = useState(1)
+
+  useEffect(() => {
+    const mql = window.matchMedia(CENTER_BOOST_MEDIA)
+    const sync = () => setCenterBoost(mql.matches ? 1.1 : 1)
+    sync()
+    mql.addEventListener("change", sync)
+    return () => mql.removeEventListener("change", sync)
+  }, [])
+
+  const scale = 1 / (browserZoom * centerBoost)
+  const needsCompensation = Math.abs(scale - 1) > 0.01
 
   return (
     <div
@@ -24,7 +37,7 @@ export function ZoomCompensated({
       style={
         needsCompensation
           ? {
-              transform: `scale(${1 / browserZoom})`,
+              transform: `scale(${scale})`,
               transformOrigin: origin,
             }
           : undefined

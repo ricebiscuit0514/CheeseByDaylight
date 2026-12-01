@@ -1836,7 +1836,7 @@ export function Scoreboard() {
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              "absolute -top-[35px] z-40 flex items-center gap-2 rounded-md border border-dbd-yellow/90 bg-neutral-950/95 px-2.5 py-1.5 text-sm text-dbd-yellow shadow-lg shadow-black/80 backdrop-blur-md whitespace-nowrap select-none",
+              "absolute -top-[2.1875rem] z-40 flex items-center gap-2 rounded-md border border-dbd-yellow/90 bg-neutral-950/95 px-2.5 py-1.5 text-sm text-dbd-yellow shadow-lg shadow-black/80 backdrop-blur-md whitespace-nowrap select-none",
               isThomas ? "left-0" : "right-0"
             )}
           >
@@ -1871,7 +1871,7 @@ export function Scoreboard() {
           <motion.span
             initial={{ scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className={`absolute -top-3 z-20 flex items-center gap-1 whitespace-nowrap rounded border border-black/80 bg-dbd-yellow px-1.5 py-px text-[13px] text-black select-none pointer-events-none ${
+            className={`absolute -top-3 z-20 flex items-center gap-1 whitespace-nowrap rounded border border-black/80 bg-dbd-yellow px-1.5 py-px text-[0.8125rem] text-black select-none pointer-events-none ${
               isThomas ? "right-3" : "left-3"
             }`}
             style={{ fontFamily: "var(--font-s-core)", fontWeight: 500 }}
@@ -1881,7 +1881,7 @@ export function Scoreboard() {
         )}
         {active && !selgong && removeMode !== team && (
           <span
-            className={`absolute -top-3 z-10 flex items-center gap-1 whitespace-nowrap rounded bg-neutral-950 px-1.5 py-px text-[13px] text-neutral-200 select-none pointer-events-none ${
+            className={`absolute -top-3 z-10 flex items-center gap-1 whitespace-nowrap rounded bg-neutral-950 px-1.5 py-px text-[0.8125rem] text-neutral-200 select-none pointer-events-none ${
               isThomas ? "right-3" : "left-3"
             }`}
             style={{ fontFamily: "var(--font-s-core)", fontWeight: 500 }}
@@ -1894,7 +1894,7 @@ export function Scoreboard() {
             initial={{ scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className={cn(
-              "absolute -top-3 z-30 flex items-center gap-1 whitespace-nowrap rounded border border-amber-300 bg-dbd-yellow px-1.5 py-px text-[13px] text-black tracking-wider shadow-[0_0_12px_rgba(234,179,8,0.7)] select-none pointer-events-none",
+              "absolute -top-3 z-30 flex items-center gap-1 whitespace-nowrap rounded border border-amber-300 bg-dbd-yellow px-1.5 py-px text-[0.8125rem] text-black tracking-wider shadow-[0_0_12px_rgba(234,179,8,0.7)] select-none pointer-events-none",
               isThomas ? "right-3" : "left-3"
             )}
             style={{ fontFamily: "var(--font-s-core)", fontWeight: 500 }}
@@ -2256,7 +2256,7 @@ export function Scoreboard() {
         onAuctionResult={handleAuctionResult}
       />
 
-      <div className="relative mx-auto flex min-h-screen max-w-[90rem] flex-col px-3 py-3 pb-12 sm:px-4 md:px-6 md:py-4 md:pb-14">
+      <div className="relative mx-auto flex min-h-screen max-w-[90rem] flex-col px-3 py-3 pb-12 sm:px-4 md:px-6 md:pt-[1.7045rem] md:pb-14">
         {/* editable team titles & floating coin toss widget (normal 4v4) */}
         {!isAceMatchMode && (
           <div className="relative border-b border-foreground/10 pb-4">
@@ -3422,13 +3422,13 @@ export function Scoreboard() {
               </div>
             )}
             <div className="pointer-events-none absolute top-full right-0 flex justify-end pt-1 select-none">
-              <AppVersion className="text-[10px] text-neutral-500/80 sm:text-[11px] tracking-wider whitespace-nowrap" />
+              <AppVersion className="text-[0.625rem] text-neutral-500/80 sm:text-[0.6875rem] tracking-wider whitespace-nowrap" />
             </div>
           </div>
         )}
         {isViewer && (
           <div className="pointer-events-none absolute top-full right-0 flex justify-end pt-1 select-none">
-            <AppVersion className="text-[10px] text-neutral-500/80 sm:text-[11px] tracking-wider whitespace-nowrap" />
+            <AppVersion className="text-[0.625rem] text-neutral-500/80 sm:text-[0.6875rem] tracking-wider whitespace-nowrap" />
           </div>
         )}
       </ZoomCompensated>

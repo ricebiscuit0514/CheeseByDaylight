@@ -50,9 +50,9 @@ function ScoreNumber({ value, side, lit, close, bump = 0, isGameOver = false }: 
   const leftWholeNudgeX =
     side === "left" && hasHalf
       ? whole === 12
-        ? -4
+        ? "-0.25rem"
         : whole === 8
-          ? -4
+          ? "-0.25rem"
           : 0
       : 0
 
@@ -174,16 +174,16 @@ function ScoreNumber({ value, side, lit, close, bump = 0, isGameOver = false }: 
                 key={index}
                 className="score-streak"
                 style={{
-                  width: particle.w,
-                  height: particle.h,
+                  width: `${particle.w / 16}rem`,
+                  height: `${particle.h / 16}rem`,
                   top: `${particle.startY}%`,
                   // 왼팀: 중앙 쪽에서 출발 → 왼쪽으로, 오른팀: 중앙 쪽에서 출발 → 오른쪽으로
                   [direction === -1 ? "right" : "left"]:
-                    `calc(0px - ${PARTICLE_SPAWN_CENTER_OFFSET})`,
+                    `calc(0rem - ${PARTICLE_SPAWN_CENTER_OFFSET})`,
                 }}
                 initial={{ x: 0, y: 0, opacity: 0, scaleX: 0 }}
                 animate={{
-                  x: [0, direction * Math.round(particle.travelX * PARTICLE_TRAVEL_SCALE)],
+                  x: ["0rem", `${(direction * Math.round(particle.travelX * PARTICLE_TRAVEL_SCALE)) / 16}rem`],
                   y: particle.wave,
                   opacity: [0, 1, 0.75, 0.45, 0.18, 0, 0],
                   scaleX: [0, 1.2, 0.9, 0.45, 0.12, 0, 0],
@@ -206,10 +206,10 @@ function ScoreNumber({ value, side, lit, close, bump = 0, isGameOver = false }: 
           transform:
             side === "left"
               ? hasHalf
-                ? "translateX(-5px)"
-                : "translateX(-22px)"
+                ? "translateX(-0.3125rem)"
+                : "translateX(-1.375rem)"
               : whole >= 10
-                ? "translateX(-26px)"
+                ? "translateX(-1.625rem)"
                 : undefined,
           opacity: isGameOver && !lit ? 0.35 : 1,
           filter: isGameOver && !lit ? "brightness(0.5) saturate(0.3)" : undefined,
