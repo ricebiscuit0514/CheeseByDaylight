@@ -42,7 +42,7 @@ export function WinnerOverlay({
       if (cancelled) return
 
       await barControls.start({
-        height: ["0px", "4px", "280px"],
+        height: ["0rem", "0.25rem", "17.5rem"],
         opacity: [0, 1, 1],
         transition: {
           duration: 0.25,
@@ -113,7 +113,7 @@ export function WinnerOverlay({
       if (cancelled) return
 
       await barControls.start({
-        height: ["280px", "4px", "0px"],
+        height: ["17.5rem", "0.25rem", "0rem"],
         opacity: [1, 1, 0],
         transition: {
           duration: 0.25,
@@ -171,7 +171,7 @@ export function WinnerOverlay({
         <motion.div
           animate={textControls}
           initial={{ x: "-100vw", opacity: 1 }}
-          className="relative z-10 flex flex-col items-center justify-center text-center w-full h-[280px]"
+          className="relative z-10 flex flex-col items-center justify-center text-center w-full h-[17.5rem]"
         >
           {/* 글자와 함께 날아와서 체류하고 같이 나가는 동행 평행사변형 쉐잎 3개 (full-height 100% 채움 + 교차 겹침) */}
           <div className="absolute inset-0 flex justify-center items-center pointer-events-none">

@@ -1033,8 +1033,12 @@ function AceSlotReel({
   visibleRows: number
   settleStyle: "overshoot" | "undershoot"
 }) {
-  // Must match --ace-reel-cell (61px) in CSS exactly.
-  const cellPx = 61
+  // Must match --ace-reel-cell (3.8125rem = 61px at 16px root) in CSS.
+  const rootFontSize =
+    typeof window !== "undefined"
+      ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+      : 16
+  const cellPx = 3.8125 * rootFontSize
   const safeStart = Math.max(0, startActiveIdx)
   const safeSteps = Math.max(0, maxSteps)
   const rows = Math.max(1, visibleRows)

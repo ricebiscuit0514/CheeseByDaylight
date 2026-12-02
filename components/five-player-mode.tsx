@@ -748,7 +748,7 @@ export function FivePlayerMode() {
             </div>
 
             {/* Roster List using PlayerRow */}
-            <div className="flex flex-col gap-2.5 min-h-[370px]">
+            <div className="flex flex-col gap-2.5 min-h-[23.125rem]">
               {players.length === 0 ? (
                 <button
                   type="button"
@@ -819,7 +819,7 @@ export function FivePlayerMode() {
             className="lg:col-span-5 flex flex-col gap-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative max-w-[310px] w-full mx-auto flex items-center justify-center border-b border-neutral-700/60 pb-2 select-none">
+            <div className="relative max-w-[19.375rem] w-full mx-auto flex items-center justify-center border-b border-neutral-700/60 pb-2 select-none">
               <h2
                 className="text-xl font-bold italic text-neutral-300 text-center"
                 style={{ fontFamily: "var(--font-aldrich)" }}
@@ -846,14 +846,14 @@ export function FivePlayerMode() {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 max-w-[310px] w-full mx-auto pt-1 select-none">
+            <div className="grid grid-cols-2 gap-3 max-w-[19.375rem] w-full mx-auto pt-1 select-none">
               {/* Receiving Config */}
               <div className="flex flex-col space-y-3.5">
-                <div className="text-center font-bold text-emerald-400 text-sm border-b border-emerald-500/40 pb-1 w-full max-w-[145px] mx-auto" style={{ fontFamily: "var(--font-godo)" }}>
+                <div className="text-center font-bold text-emerald-400 text-sm border-b border-emerald-500/40 pb-1 w-full max-w-[9.0625rem] mx-auto" style={{ fontFamily: "var(--font-godo)" }}>
                   받는 사람
                 </div>
                 {[0, 1, 2, 3, 4].map((k) => (
-                  <div key={`rec-${k}`} className="flex items-center justify-between bg-black/60 px-2 py-1.5 rounded border border-neutral-800 w-full max-w-[145px] mx-auto">
+                  <div key={`rec-${k}`} className="flex items-center justify-between bg-black/60 px-2 py-1.5 rounded border border-neutral-800 w-full max-w-[9.0625rem] mx-auto">
                     <span className="font-bold text-xs text-neutral-400" style={{ fontFamily: "var(--font-godo)" }}>{k}킬</span>
                     <PinballNumberInput
                       value={receivingConfig[k]}
@@ -888,11 +888,11 @@ export function FivePlayerMode() {
 
               {/* Giving Config */}
               <div className="flex flex-col space-y-3.5">
-                <div className="text-center font-bold text-dbd-orange text-sm border-b border-dbd-orange/40 pb-1 w-full max-w-[145px] mx-auto" style={{ fontFamily: "var(--font-godo)" }}>
+                <div className="text-center font-bold text-dbd-orange text-sm border-b border-dbd-orange/40 pb-1 w-full max-w-[9.0625rem] mx-auto" style={{ fontFamily: "var(--font-godo)" }}>
                   주는 사람
                 </div>
                 {[0, 1, 2, 3, 4].map((k) => (
-                  <div key={`giv-${k}`} className="flex items-center justify-between bg-black/60 px-2 py-1.5 rounded border border-neutral-800 w-full max-w-[145px] mx-auto">
+                  <div key={`giv-${k}`} className="flex items-center justify-between bg-black/60 px-2 py-1.5 rounded border border-neutral-800 w-full max-w-[9.0625rem] mx-auto">
                     <span className="font-bold text-xs text-neutral-400" style={{ fontFamily: "var(--font-godo)" }}>{k}킬</span>
                     <PinballNumberInput
                       value={givingConfig[k]}
@@ -1327,13 +1327,13 @@ export function FivePlayerMode() {
             </div>
           )}
             <div className="pointer-events-none absolute top-full right-0 flex justify-end pt-1 select-none">
-              <AppVersion className="text-[10px] text-neutral-500/80 sm:text-[11px] tracking-wider whitespace-nowrap" />
+              <AppVersion className="text-[0.625rem] text-neutral-500/80 sm:text-[0.6875rem] tracking-wider whitespace-nowrap" />
             </div>
           </div>
         )}
         {isViewer && (
           <div className="pointer-events-none absolute top-full right-0 flex justify-end pt-1 select-none">
-            <AppVersion className="text-[10px] text-neutral-500/80 sm:text-[11px] tracking-wider whitespace-nowrap" />
+            <AppVersion className="text-[0.625rem] text-neutral-500/80 sm:text-[0.6875rem] tracking-wider whitespace-nowrap" />
           </div>
         )}
       </ZoomCompensated>

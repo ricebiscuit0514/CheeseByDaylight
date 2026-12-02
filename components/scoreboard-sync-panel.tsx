@@ -183,14 +183,14 @@ export function ScoreboardSyncPanel({
           <p className="text-xs font-bold text-red-300">
             다른 진행자의 점수판을 보는 중
           </p>
-          <p className="mt-0.5 text-[11px] text-neutral-400">
+          <p className="mt-0.5 text-[0.6875rem] text-neutral-400">
             점수판 조작이 제한됩니다.
           </p>
           <div className="mt-0.5 flex justify-end">
             <StatusLine status={status} />
           </div>
           {errorMessage && (
-            <p className="mt-1 max-w-72 text-[10px] text-red-400">
+            <p className="mt-1 max-w-72 text-[0.625rem] text-red-400">
               {errorMessage}
             </p>
           )}
@@ -394,7 +394,7 @@ function StatusLine({ status }: { status: ScoreboardRoomStatus }) {
   const copy = STATUS_COPY[status]
   return (
     <div
-      className="flex shrink-0 items-center gap-1.5 text-[11px]"
+      className="flex shrink-0 items-center gap-1.5 text-[0.6875rem]"
       style={{ fontFamily: "var(--font-s-core)", fontWeight: 500 }}
     >
       <span className="text-neutral-500">연결 상태:</span>
@@ -420,7 +420,7 @@ function ConfirmRow({
   return (
     <div className="rounded border border-neutral-700 bg-neutral-950/90 p-2">
       <p
-        className="text-[11px] text-neutral-300"
+        className="text-[0.6875rem] text-neutral-300"
         style={{ fontFamily: "var(--font-s-core)", fontWeight: 500 }}
       >
         {message}
@@ -429,7 +429,7 @@ function ConfirmRow({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded border border-neutral-700 px-2 py-1 text-[11px] text-neutral-400 hover:text-white"
+          className="rounded border border-neutral-700 px-2 py-1 text-[0.6875rem] text-neutral-400 hover:text-white"
         >
           취소
         </button>
@@ -437,7 +437,7 @@ function ConfirmRow({
           type="button"
           onClick={onConfirm}
           className={cn(
-            "rounded border px-2 py-1 text-[11px]",
+            "rounded border px-2 py-1 text-[0.6875rem]",
             danger
               ? "border-red-700 bg-red-950/40 text-red-300"
               : "border-emerald-500/70 bg-emerald-500/10 text-emerald-300",

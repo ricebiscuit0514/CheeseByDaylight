@@ -20,7 +20,7 @@ export function SyncStatusCompactLabel({ role }: SyncStatusCompactLabelProps) {
     >
       <p
         className={cn(
-          "text-[11px] font-bold",
+          "text-[0.6875rem] font-bold",
           role === "host" ? "text-emerald-400" : "text-red-400",
         )}
         style={{ fontFamily: "var(--font-godo)" }}

@@ -235,11 +235,27 @@
   }
 }
 
+/* Scale rem-based layout up proportionally on QHD/4K viewports (FHD stays 100%). */
+@media (min-width: 2200px) and (min-height: 1100px) {
+  html {
+    font-size: 125%;
+  }
+}
+@media (min-width: 2800px) and (min-height: 1450px) {
+  html {
+    font-size: 156.25%;
+  }
+}
+@media (min-width: 3400px) and (min-height: 1800px) {
+  html {
+    font-size: 187.5%;
+  }
+}
+
 /* Premium asymmetric-horror combat system */
 .trial-arena { background-color: var(--background); background-image: url("/images/lullaby-of-the-dark-key-art.webp"); background-position: center center; background-size: cover; background-repeat: no-repeat; }
 .trial-arena::before { content: ""; position: absolute; inset: 0; background-color: rgba(0, 0, 0, var(--arena-overlay-opacity, 0.9)); transition: background-color 0.3s ease; }
 .arena-fog { position: absolute; inset: 22% -15% 0; opacity: .28; background: radial-gradient(ellipse at center, color-mix(in oklch, var(--muted-foreground), transparent 91%), transparent 65%); filter: blur(32px); }
-.arena-scratches { position: absolute; inset: 0; opacity: .11; pointer-events: none; background: repeating-linear-gradient(112deg, transparent 0 42px, color-mix(in oklch, var(--foreground), transparent 90%) 43px, transparent 44px 76px); mask-image: linear-gradient(to bottom, transparent, black 25%, black 80%, transparent); }
 
 .versus-stage {
   display: grid;
@@ -317,7 +333,7 @@
   mask-image: linear-gradient(to right, black 10%, transparent 50%);
 }
 .score-sanctum-left .score-flare {
-  right: calc(-0.55rem - 9px);
+  right: -1.1125rem;
   left: auto;
   object-position: right center;
 }
@@ -333,7 +349,7 @@
 }
 .score-sanctum-right .score-flare {
   right: auto;
-  left: calc(-0.55rem - 10.5px);
+  left: -1.20625rem;
   object-position: left center;
 }
 .score-sanctum.is-lit .score-energy { opacity: 1; filter: saturate(1.15); }
@@ -605,7 +621,7 @@ input[type="number"] {
   white-space: nowrap;
   color: color-mix(in oklch, #ded5ba, var(--team) 28%);
   opacity: .1;
-  transform: skewX(-8deg) translateY(-13px);
+  transform: skewX(-8deg) translateY(-0.8125rem);
   user-select: none;
 }
 .fearless-player-row .exalted-rank {
@@ -2145,7 +2161,7 @@ input[type="number"] {
 /* Slot column: same plate size/gap as direct-select; body height locks roster↔reel. */
 .ace-modal-slot-body .ace-modal-roster {
   height: 100%;
-  gap: 7px;
+  gap: var(--ace-roster-gap);
   /* Keep plate edges clear of absolute-layer paint/clip quirks. */
   width: calc(100% - 2px);
   margin-inline: 1px;
@@ -2154,7 +2170,7 @@ input[type="number"] {
 .ace-modal-panel--wide .ace-modal-slot-body .ace-modal-roster > .ace-modal-player {
   flex: 0 0 auto;
   height: auto;
-  min-height: 54px;
+  min-height: var(--ace-plate);
   padding-block: .9rem;
   box-sizing: border-box;
 }
@@ -2309,7 +2325,7 @@ input[type="number"] {
   position: relative;
   width: 100vw;
   /* Extra height + bottom padding keep the cluster where it was while the bar drops. */
-  height: calc(400px + var(--ace-bar-shift));
+  height: calc(25rem + var(--ace-bar-shift));
   margin-top: calc(0.25rem - var(--ace-cluster-lift));
   /* Pull score stage back up — bar overlap + toss-slot reclaimed space. */
   margin-bottom: calc(-1 * (var(--ace-bar-shift) + var(--ace-toss-slot)));
@@ -2325,7 +2341,7 @@ input[type="number"] {
 }
 @media (min-width: 768px) {
   .ace-match-stage {
-    height: calc(440px + var(--ace-bar-shift));
+    height: calc(27.5rem + var(--ace-bar-shift));
     padding: 2.75rem 1.5rem calc(3rem + var(--ace-bar-shift) + var(--ace-toss-slot));
   }
 }
@@ -2366,7 +2382,7 @@ input[type="number"] {
   z-index: 1;
   display: flex;
   width: 100%;
-  max-width: 1440px;
+  max-width: 90rem;
   flex-direction: column;
   align-items: center;
   gap: 0.65rem;
@@ -2703,10 +2719,10 @@ input[type="number"] {
   background: transparent;
 }
 .ace-modal-slot-body {
-  /* Keep pitch in px so JS reel math (cellPx=61) matches CSS exactly. */
-  --ace-plate: 54px;
-  --ace-roster-gap: 7px;
-  --ace-reel-cell: 61px;
+  /* Keep pitch aligned with SlotMachineReel (3.8125rem = 61px at 16px root). */
+  --ace-plate: 3.375rem;
+  --ace-roster-gap: 0.4375rem;
+  --ace-reel-cell: 3.8125rem;
   --ace-reel-rows: 4;
   position: relative;
   height: calc(var(--ace-reel-cell) * var(--ace-reel-rows));

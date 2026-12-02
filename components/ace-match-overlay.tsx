@@ -31,7 +31,7 @@ export function AceMatchOverlay({
 
       // 1. Black bar expands
       await barControls.start({
-        height: ["0px", "4px", "280px"],
+        height: ["0rem", "0.25rem", "17.5rem"],
         opacity: [0, 1, 1],
         transition: {
           duration: 0.25,
@@ -101,7 +101,7 @@ export function AceMatchOverlay({
 
       // 6. Black bar shrinks
       await barControls.start({
-        height: ["280px", "4px", "0px"],
+        height: ["17.5rem", "0.25rem", "0rem"],
         opacity: [1, 1, 0],
         transition: {
           duration: 0.25,
@@ -130,7 +130,7 @@ export function AceMatchOverlay({
     <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden pointer-events-none">
       <motion.div
         animate={barControls}
-        initial={{ height: "0px", opacity: 0 }}
+        initial={{ height: "0rem", opacity: 0 }}
         className="absolute w-full bg-black/95 flex items-center justify-center shadow-[0_0_50px_rgba(0,0,0,0.9)] overflow-hidden"
       >
         {/* Sweep Parallelogram shapes */}
@@ -151,7 +151,7 @@ export function AceMatchOverlay({
         <motion.div
           animate={textControls}
           initial={{ x: "-100vw", opacity: 1 }}
-          className="relative z-10 flex flex-col items-center justify-center text-center w-full h-[280px]"
+          className="relative z-10 flex flex-col items-center justify-center text-center w-full h-[17.5rem]"
         >
           <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
             {[

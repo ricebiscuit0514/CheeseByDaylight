@@ -22,7 +22,6 @@
     "clsx": "^2.1.1",
     "firebase": "^12.17.1",
     "framer-motion": "^12.43.0",
-    "html2canvas": "^1.4.1",
     "lucide-react": "^1.16.0",
     "motion": "^12.43.0",
     "next": "^16.3.0",
