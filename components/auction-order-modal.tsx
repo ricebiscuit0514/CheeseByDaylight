@@ -61,7 +61,7 @@ export function AuctionOrderModal({
           aria-label="경매순서 창 닫기"
           className="absolute -right-2 -top-2 rounded-full border border-neutral-600 bg-neutral-900 p-1 text-neutral-400 transition-colors hover:border-neutral-400 hover:text-white"
         >
-          <X size={14} />
+          <X className="size-3.5" />
         </button>
 
         <div className="grid grid-cols-[9rem_minmax(0,1fr)_9rem] items-center gap-3">

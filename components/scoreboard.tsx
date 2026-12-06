@@ -121,7 +121,6 @@ const SCORE_FIRST_BEAT_MS = SKULL_IMPACT_AT * 1000 - 40
 const SCORE_BEAT_DOWN_MS = 40  // 점수 감소 시 빠르게 주르륵
 const MAX_PLAYERS_PER_TEAM = 4
 const LS_KEY = "dbd-scoreboard-v1"
-const GUIDE_SEEN_4V4_KEY = "dbd-fearless-guide-seen-4v4"
 const ACE_REDO_HINT_SEEN_KEY = "dbd-ace-redo-hint-seen"
 const EXPIRATION_TIME_MS = 3 * 60 * 60 * 1000 // 마지막 조작 기준 3시간 만료
 
@@ -705,29 +704,6 @@ export function Scoreboard() {
     if (!isViewer) remotePlayersRef.current = null
   }, [isViewer])
 
-  // 최초 접속 시 설명서 유도 팝업/글로우 표시 여부
-  const [hasSeenGuide, setHasSeenGuide] = useState(true)
-
-  useEffect(() => {
-    try {
-      const seen = localStorage.getItem(GUIDE_SEEN_4V4_KEY)
-      if (!seen) setHasSeenGuide(false)
-    } catch {
-      // ignore
-    }
-  }, [])
-
-  function markGuideSeen() {
-    if (!hasSeenGuide) {
-      setHasSeenGuide(true)
-      try {
-        localStorage.setItem(GUIDE_SEEN_4V4_KEY, "true")
-      } catch {
-        // ignore
-      }
-    }
-  }
-
   const [hasSeenAceRedoHint, setHasSeenAceRedoHint] = useState(true)
 
   useEffect(() => {
@@ -778,19 +754,12 @@ export function Scoreboard() {
   const handleOpenGuide = () => {
     closeAllResetUI()
     setShowModeSwitchConfirm(false)
-    if (!hasSeenGuide) {
-      markGuideSeen()
-      setShowGuideMenu(false)
-      setShowGuide("fearless")
-      return
-    }
     setShowGuideMenu((wasOpen) => !wasOpen)
   }
 
   const openGuideView = (type: "basic" | "fearless") => {
     setShowGuideMenu(false)
     setShowGuide(type)
-    markGuideSeen()
   }
 
   // 마운트 후 localStorage에서 저장된 점수 복원 (hydration 이후에만 실행)
@@ -1843,7 +1812,7 @@ export function Scoreboard() {
             <span
               className={cn(
                 "absolute -bottom-1.5 size-3 rotate-45 border-b border-r border-dbd-yellow/90 bg-neutral-950",
-                isThomas ? "right-[41.5px]" : "left-[41.5px]"
+                isThomas ? "right-[2.59375rem]" : "left-[2.59375rem]"
               )}
               aria-hidden="true"
             />
@@ -3035,12 +3004,7 @@ export function Scoreboard() {
             <FooterBtn
               buttonRef={guideTriggerRef}
               onClick={handleOpenGuide}
-              className={cn(
-                "scoreboard-utility-btn scoreboard-utility-btn-neutral",
-                !hasSeenGuide
-                  ? "border-red-700/90 bg-red-950/45 text-red-400 font-bold"
-                  : "border-neutral-600 bg-black/50",
-              )}
+              className="scoreboard-utility-btn scoreboard-utility-btn-neutral border-neutral-600 bg-black/50"
             >
               설명서
             </FooterBtn>
@@ -3068,17 +3032,6 @@ export function Scoreboard() {
                     피어리스 설명서
                   </button>
                 </div>
-              </div>
-            )}
-
-            {!hasSeenGuide && (
-              <div
-                className="absolute left-full ml-3 z-50 flex cursor-pointer items-center gap-1.5 rounded-md border border-red-700/85 bg-black/95 px-3.5 py-2 text-sm backdrop-blur-md whitespace-nowrap hover:brightness-125"
-                onClick={handleOpenGuide}
-                style={{ fontFamily: "var(--font-s-core)", fontWeight: 400 }}
-              >
-                <span className="text-red-400">피어리스 모드 </span>
-                <span className="text-white">설명서를 확인해 보세요!</span>
               </div>
             )}
           </div>

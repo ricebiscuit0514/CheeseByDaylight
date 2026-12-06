@@ -17,14 +17,11 @@ const DISCORD_BUTTON_COPIED =
   "border-[#4752C4] bg-[#5865F2] font-bold text-white"
 const CHZZK_GREEN_BUTTON =
   "border-emerald-500/80 text-emerald-300 hover:bg-emerald-950/40"
-const CHZZK_GREEN_GUIDE =
-  "border-emerald-500/80 text-emerald-300"
 const CHZZK_GREEN_PANEL =
   "border-emerald-500/50 bg-black/95 shadow-[0_0_24px_rgba(16,185,129,0.12)]"
 const CHZZK_GREEN_ACCENT = "text-emerald-300"
 const CHZZK_GREEN_ACTION =
   "border-emerald-500/80 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-const DEFAULT_GUIDE_KEY = "dbd-sync-guide-seen-4v4"
 
 type ScoreboardSyncPanelProps = {
   role: ScoreboardRoomRole
@@ -32,7 +29,6 @@ type ScoreboardSyncPanelProps = {
   busy: boolean
   inviteUrl: string | null
   errorMessage: string | null
-  guideStorageKey?: string
   onStart: () => void
   onStopSharing: () => void
   onStopViewing: () => void
@@ -85,7 +81,6 @@ export function ScoreboardSyncPanel({
   busy,
   inviteUrl,
   errorMessage,
-  guideStorageKey = DEFAULT_GUIDE_KEY,
   onStart,
   onStopSharing,
   onStopViewing,
@@ -98,18 +93,8 @@ export function ScoreboardSyncPanel({
     "discord" | "url" | null
   >(null)
   const [confirmStop, setConfirmStop] = useState(false)
-  const [hasSeenGuide, setHasSeenGuide] = useState(true)
   const panelRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const guideTriggerRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    try {
-      if (!localStorage.getItem(guideStorageKey)) setHasSeenGuide(false)
-    } catch {
-      // localStorage를 사용할 수 없는 환경에서는 안내를 반복하지 않는다.
-    }
-  }, [guideStorageKey])
 
   useEffect(() => {
     if (role === "viewer") setOpen(false)
@@ -123,20 +108,11 @@ export function ScoreboardSyncPanel({
   const syncPanelDismissBind = useAutoDismiss(open || confirmStop, closePanel)
   useDismissOnOutsideInteraction(open || confirmStop, closePanel, panelRef, [
     triggerRef,
-    guideTriggerRef,
   ])
 
   const openPanel = () => {
     setOpen((current) => !current)
     setConfirmStop(false)
-    if (!hasSeenGuide) {
-      setHasSeenGuide(true)
-      try {
-        localStorage.setItem(guideStorageKey, "true")
-      } catch {
-        // ignore
-      }
-    }
   }
 
   const copyText = async (text: string, target: "discord" | "url") => {
@@ -201,7 +177,7 @@ export function ScoreboardSyncPanel({
           className="scoreboard-utility-btn flex items-center justify-center gap-2 border border-red-600/80 bg-red-950/90 text-sm font-bold text-red-300 shadow-lg transition-colors hover:bg-red-900 hover:text-red-200"
           style={{ fontFamily: "var(--font-godo)" }}
         >
-          <Unplug size={15} />
+          <Unplug className="size-[0.9375rem] shrink-0" />
           <span>연결 종료</span>
         </button>
       </div>
@@ -213,21 +189,6 @@ export function ScoreboardSyncPanel({
 
   return (
     <div className="relative flex w-full flex-col">
-      {!hasSeenGuide && (
-        <button
-          type="button"
-          ref={guideTriggerRef}
-          onClick={openPanel}
-          className={cn(
-            "fixed bottom-36 left-4 right-4 z-50 rounded-md border bg-black/95 px-3.5 py-2.5 text-center text-sm backdrop-blur-md hover:brightness-125 sm:absolute sm:bottom-auto sm:left-auto sm:right-full sm:top-1/2 sm:mr-3 sm:w-max sm:-translate-y-1/2 sm:whitespace-nowrap sm:px-3.5 sm:py-2",
-            CHZZK_GREEN_GUIDE,
-          )}
-          style={{ fontFamily: "var(--font-s-core)", fontWeight: 500 }}
-        >
-          진행자의 점수판과 연동하여 같은 화면을 보며 플레이하세요!
-        </button>
-      )}
-
       <button
         type="button"
         ref={triggerRef}
@@ -241,7 +202,11 @@ export function ScoreboardSyncPanel({
         )}
         style={{ fontFamily: "var(--font-godo)" }}
       >
-        {role === "host" ? <Wifi size={15} /> : <Link2 size={15} />}
+        {role === "host" ? (
+          <Wifi className="size-[0.9375rem] shrink-0" />
+        ) : (
+          <Link2 className="size-[0.9375rem] shrink-0" />
+        )}
         <span>
           {role === "host" ? hostButtonLabel : "점수판 연동 설정"}
         </span>
@@ -326,7 +291,7 @@ export function ScoreboardSyncPanel({
                   )}
                   style={{ fontFamily: "var(--font-godo)" }}
                 >
-                  <Copy size={14} className="shrink-0" />
+                  <Copy className="size-3.5 shrink-0" />
                   <span className="truncate">
                     {copiedTarget === "discord"
                       ? "✓ 복사완료!"
@@ -350,7 +315,7 @@ export function ScoreboardSyncPanel({
                   )}
                   style={{ fontFamily: "var(--font-godo)" }}
                 >
-                  <Copy size={14} className="shrink-0" />
+                  <Copy className="size-3.5 shrink-0" />
                   <span>
                     {copiedTarget === "url"
                       ? "✓ 복사완료!"

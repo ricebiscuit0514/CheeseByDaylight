@@ -933,10 +933,9 @@ export function FivePlayerMode() {
           
           {/* Receiving Command Box */}
           <div
-            className="player-plate border-l-[3px] border-neutral-400 flex flex-col md:flex-row items-center gap-3 p-2.5 min-h-[3.5rem]"
+            className="player-plate border-l-[0.1875rem] border-neutral-400 flex flex-col md:flex-row items-center gap-3 p-2.5 min-h-[3.5rem]"
             style={{ "--team": "#a3a3a3" } as React.CSSProperties}
           >
-            <span className="plate-grain rounded-md" aria-hidden="true" />
             <span className="font-bold text-emerald-400 text-sm whitespace-nowrap z-10 select-none" style={{ fontFamily: "var(--font-godo)" }}>
               받는 사람:
             </span>
@@ -957,17 +956,16 @@ export function FivePlayerMode() {
               }`}
               style={{ fontFamily: "var(--font-godo)" }}
             >
-              <Copy size={15} />
+              <Copy className="size-[0.9375rem] shrink-0" />
               <span>{copiedType === "receiving" ? "✓ 복사완료!" : "복사하기"}</span>
             </button>
           </div>
 
           {/* Giving Command Box */}
           <div
-            className="player-plate border-l-[3px] border-neutral-400 flex flex-col md:flex-row items-center gap-3 p-2.5 min-h-[3.5rem]"
+            className="player-plate border-l-[0.1875rem] border-neutral-400 flex flex-col md:flex-row items-center gap-3 p-2.5 min-h-[3.5rem]"
             style={{ "--team": "#a3a3a3" } as React.CSSProperties}
           >
-            <span className="plate-grain rounded-md" aria-hidden="true" />
             <span className="font-bold text-dbd-orange text-sm whitespace-nowrap z-10 select-none" style={{ fontFamily: "var(--font-godo)" }}>
               주는 사람:
             </span>
@@ -988,7 +986,7 @@ export function FivePlayerMode() {
               }`}
               style={{ fontFamily: "var(--font-godo)" }}
             >
-              <Copy size={15} />
+              <Copy className="size-[0.9375rem] shrink-0" />
               <span>{copiedType === "giving" ? "✓ 복사완료!" : "복사하기"}</span>
             </button>
           </div>
@@ -1273,7 +1271,6 @@ export function FivePlayerMode() {
             busy={sync.busy}
             inviteUrl={sync.inviteUrl}
             errorMessage={sync.errorMessage}
-            guideStorageKey="dbd-sync-guide-seen-1v4"
             onStart={sync.startSharing}
             onStopSharing={sync.stopSharing}
             onStopViewing={sync.stopViewing}

@@ -261,12 +261,21 @@ function DragHandle({
       className={cn(
         "drag-handle relative z-10",
         !disabled && "cursor-grab active:cursor-grabbing",
-        highlighted && "text-dbd-yellow"
+        highlighted && "is-highlighted"
       )}
     >
-      {Array.from({ length: 6 }).map((_, i) => (
-        <i key={i} />
-      ))}
+      <svg
+        viewBox="0 0 9 16"
+        className="drag-handle-icon"
+        aria-hidden="true"
+      >
+        <circle cx="2" cy="3" r="1.15" />
+        <circle cx="7" cy="3" r="1.15" />
+        <circle cx="2" cy="8" r="1.15" />
+        <circle cx="7" cy="8" r="1.15" />
+        <circle cx="2" cy="13" r="1.15" />
+        <circle cx="7" cy="13" r="1.15" />
+      </svg>
       {highlighted && (
         <span
           className="pointer-events-none absolute -inset-1 rounded border-2 border-dbd-yellow bg-dbd-yellow/20 shadow-[0_0_10px_rgba(234,179,8,0.75)] animate-pulse"
@@ -505,7 +514,6 @@ export function PlayerRow({ player, team, active, isSelgong = false, aceBadge, i
         transition={plateMotion?.transition}
       >
         <div className={cn("player-plate", `player-plate-${team}`, active && "is-active", isSelgong && "is-selgong", isRevealed && "is-exalted", removeMode && "is-removing")}>
-          <span className="plate-grain" aria-hidden="true" />
           {fourKill && !reducedMotion && (
             <motion.span
               className="plate-whiteout"
