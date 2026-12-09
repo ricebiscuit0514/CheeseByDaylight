@@ -42,7 +42,7 @@ function Skull({ fill, previewFill, team, animId, animOrder, animate, disabled, 
   useEffect(() => { setMounted(true) }, [])
   const reducedMotion = mounted ? reducedMotionRaw : false
   const full = fill > 0
-  const image = <img src={SKULL_URL} alt="" draggable={false} loading="eager" decoding="sync" className="absolute inset-0 size-full object-contain" />
+  const image = <img src={SKULL_URL} alt="" draggable={false} loading="eager" decoding="sync" className="absolute inset-0 size-full object-fill" />
   const getHalf = (element: HTMLButtonElement, clientX: number) => {
     const ratio = (clientX - element.getBoundingClientRect().left) / element.offsetWidth
     return team === "thomas" ? ratio < 0.5 : ratio > 0.5
@@ -74,7 +74,7 @@ function Skull({ fill, previewFill, team, animId, animOrder, animate, disabled, 
       className="skull-slot"
     >
       <span className="skull-slot-visual">
-      <span className="skull-ghost"><img src={SKULL_URL} alt="" draggable={false} className="size-full object-contain" /></span>
+      <span className="skull-ghost"><img src={SKULL_URL} alt="" draggable={false} className="size-full object-fill" /></span>
       {previewFill > 0 && <span className={cn("skull-preview", previewFill === 0.5 && (team === "thomas" ? "half-left" : "half-right"))}>{image}</span>}
       {full && (
         <motion.span
@@ -509,7 +509,7 @@ export function PlayerRow({ player, team, active, isSelgong = false, aceBadge, i
             event.preventDefault()
           }
         }}
-        className={cn("plate-motion-shell", dragging && "opacity-40")}
+        className={cn("plate-motion-shell", `plate-motion-shell-${team}`, dragging && "opacity-40")}
         animate={plateMotion ? { x: plateMotion.x, y: plateMotion.y, rotate: plateMotion.rotate } : undefined}
         transition={plateMotion?.transition}
       >
@@ -524,6 +524,9 @@ export function PlayerRow({ player, team, active, isSelgong = false, aceBadge, i
             />
           )}
           {isRevealed && <span className="exalted-corners" aria-hidden="true" />}
+          {isRevealed && !reducedMotion && (
+            <span className="exalted-fog" aria-hidden="true" />
+          )}
           {isFlashReady && <span className="exalted-flash" aria-hidden="true" />}
           {isThomas ? (
             <>
@@ -584,21 +587,30 @@ export function PlayerRow({ player, team, active, isSelgong = false, aceBadge, i
             <motion.span
               className="exalted-rank"
               aria-hidden="true"
-              initial={animId > 0 && !reducedMotion ? { opacity: 0, x: "-60%" } : { opacity: 0.1, x: 0 }}
-              animate={{ opacity: 0.1, x: 0 }}
-              transition={{ duration: 0.6, ease: [0.8, 0, 0.15, 1] }}
+              initial={animId > 0 && !reducedMotion ? { opacity: 0, scale: 2.15, x: 0 } : { opacity: 0.16, x: 0, scale: 1 }}
+              animate={{ opacity: 0.16, x: 0, scale: 1 }}
+              transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
             >ALL KILL</motion.span>
           )}
 
         </div>
         {fourKill && !reducedMotion && (
-          <motion.span
-            className={cn("plate-burst-echo", `plate-burst-echo-${team}`)}
-            aria-hidden="true"
-            initial={{ opacity: 0, scale: 1 }}
-            animate={{ opacity: [0, 0.95, 0], scale: [1, 1.18, 1.72] }}
-            transition={{ duration: 1.05, delay: exaltedRevealDelay, times: [0, 0.035, 1], ease: [0.08, 0.82, 0.18, 1] }}
-          />
+          <>
+            <motion.span
+              className={cn("plate-burst-echo", `plate-burst-echo-${team}`)}
+              aria-hidden="true"
+              initial={{ opacity: 0, scale: 1 }}
+              animate={{ opacity: [0, 0.95, 0], scale: [1, 1.15, 1.62] }}
+              transition={{ duration: 0.98, delay: exaltedRevealDelay, times: [0, 0.04, 1], ease: [0.08, 0.82, 0.18, 1] }}
+            />
+            <motion.span
+              className={cn("plate-burst-echo-ring", `plate-burst-echo-${team}`)}
+              aria-hidden="true"
+              initial={{ opacity: 0, scale: 1 }}
+              animate={{ opacity: [0, 0.9, 0], scale: [1, 1.24, 1.84] }}
+              transition={{ duration: 1.08, delay: exaltedRevealDelay + 0.06, times: [0, 0.06, 1], ease: [0.08, 0.82, 0.18, 1] }}
+            />
+          </>
         )}
       </motion.div>
     </div>
