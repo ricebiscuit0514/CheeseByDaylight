@@ -581,10 +581,15 @@
 }
 
 .plate-motion-shell {
+  --team: var(--dbd-orange);
   position: relative;
   width: 100%;
   transform-origin: center;
   overflow: visible;
+}
+
+.plate-motion-shell-ada {
+  --team: var(--dbd-blue);
 }
 
 .player-plate {
@@ -648,7 +653,7 @@
   background: linear-gradient(105deg, color-mix(in oklch, var(--dbd-red), transparent 82%), color-mix(in oklch, var(--dbd-red), transparent 91%) 40%, color-mix(in oklch, var(--background), transparent 3%));
 }
 
-.player-plate>*:not(.plate-whiteout):not(.exalted-flash):not(.exalted-corners):not(.exalted-rank) {
+.player-plate>*:not(.plate-whiteout):not(.exalted-flash):not(.exalted-corners):not(.exalted-rank):not(.exalted-fog) {
   position: relative;
   z-index: 2;
 }
@@ -716,14 +721,14 @@ input[type="number"] {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: .15rem;
+  gap: .06rem;
   overflow: visible;
 }
 
 .skull-slot {
   position: relative;
-  width: 2.35rem;
-  height: 2.55rem;
+  width: 2.42rem;
+  height: 2.35rem;
   flex-shrink: 0;
   overflow: visible;
 }
@@ -898,6 +903,22 @@ input[type="number"] {
   z-index: 8;
   pointer-events: none;
   background: #ffffff;
+  filter:
+    drop-shadow(0 0 12px rgba(255, 255, 255, 0.85))
+    drop-shadow(0 0 22px color-mix(in oklch, var(--team), transparent 20%));
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.plate-burst-echo-ring {
+  position: absolute;
+  inset: -0.125rem;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 36%, color-mix(in oklch, var(--team), #fff3cf 45%) 78%, #fff7df 100%);
+  filter:
+    drop-shadow(0 0 14px color-mix(in oklch, var(--team), transparent 12%))
+    drop-shadow(0 0 26px rgba(255, 243, 198, 0.65));
   transform-origin: center;
   will-change: transform, opacity;
 }
@@ -960,12 +981,12 @@ input[type="number"] {
   width: 32%;
   background: linear-gradient(to right,
       rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.3) 24%,
-      rgba(255, 255, 255, 1) 50%,
-      rgba(255, 255, 255, 0.3) 76%,
+      color-mix(in oklch, var(--team), transparent 45%) 24%,
+      rgba(255, 245, 214, 0.95) 50%,
+      color-mix(in oklch, var(--team), transparent 45%) 76%,
       rgba(255, 255, 255, 0) 100%);
   mix-blend-mode: color-dodge;
-  filter: brightness(1.8) drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
+  filter: brightness(1.65) drop-shadow(0 0 8px color-mix(in oklch, var(--team), #fff5d6 45%));
   will-change: left, transform, opacity;
   /* 3.8초마다 반복하되 이동 구간은 linear로 정확히 0.2초만 사용한다. */
   animation: exalted-shimmer 3.8s linear 0s infinite;
@@ -977,6 +998,25 @@ input[type="number"] {
   z-index: 1;
   pointer-events: none;
   border-block: 0.0625rem solid color-mix(in oklch, #ded5ba, transparent 58%);
+}
+
+.exalted-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.4;
+  background:
+    radial-gradient(ellipse 68% 100% at 14% 50%, color-mix(in oklch, #ff7a18, var(--team) 35%) 0%, transparent 72%),
+    radial-gradient(ellipse 55% 90% at 88% 50%, rgba(12, 10, 14, 0.7) 0%, transparent 70%),
+    linear-gradient(105deg, rgba(255, 122, 24, 0.34) 0%, transparent 52%, rgba(18, 12, 16, 0.4) 100%);
+}
+
+.player-plate-ada .exalted-fog {
+  background:
+    radial-gradient(ellipse 64% 96% at 86% 50%, color-mix(in oklch, var(--team), transparent 36%) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 90% at 12% 50%, rgba(10, 12, 18, 0.68) 0%, transparent 70%),
+    linear-gradient(255deg, color-mix(in oklch, var(--team), transparent 72%) 0%, transparent 50%, rgba(12, 14, 20, 0.38) 100%);
 }
 
 .exalted-rank {
@@ -997,7 +1037,7 @@ input[type="number"] {
   text-transform: uppercase;
   white-space: nowrap;
   color: color-mix(in oklch, #ded5ba, var(--team) 28%);
-  opacity: .1;
+  opacity: .16;
   transform: skewX(-8deg) translateY(-0.8125rem);
   user-select: none;
 }
@@ -1032,8 +1072,8 @@ input[type="number"] {
   }
 
   .skull-slot {
-    width: 1.75rem;
-    height: 2rem;
+    width: 1.80rem;
+    height: 1.75rem;
   }
 
   .no-kill-button {
