@@ -101,15 +101,17 @@ function applyFirefoxZoomStep(direction: "in" | "out" | "reset") {
   )
 }
 
-function measureRootFontScale() {
+function measureRootFontScale(zoom: number) {
   if (typeof window === "undefined" || typeof document === "undefined") return 1
 
   const raw = window.getComputedStyle(document.documentElement).fontSize
   const current = Number.parseFloat(raw)
   if (!Number.isFinite(current) || current <= 0) return 1
 
-  if (baselineRootFontSize === null) {
+  // Keep baseline synced with pure viewport/resolution changes when zoom is 100%.
+  if (baselineRootFontSize === null || Math.abs(zoom - 1) <= 0.01) {
     baselineRootFontSize = current
+    return 1
   }
 
   return clampZoom(current / baselineRootFontSize)
@@ -117,7 +119,7 @@ function measureRootFontScale() {
 
 function publishZoom(reconcileFirefox = true) {
   cachedZoom = measureBrowserZoom(reconcileFirefox)
-  cachedRootFontScale = measureRootFontScale()
+  cachedRootFontScale = measureRootFontScale(cachedZoom)
   const snapshot = { zoom: cachedZoom, rootFontScale: cachedRootFontScale }
   listeners.forEach((listener) => listener(snapshot))
 }
