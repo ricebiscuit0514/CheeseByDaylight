@@ -9,13 +9,15 @@ const OUTER_RESIZE_THRESHOLD = 12
 const WHEEL_SYNC_DEBOUNCE_MS = 120
 
 let baselineRatio: number | null = null
+let baselineRootFontSize: number | null = null
 let baselineInnerWidth: number | null = null
 let lastOuterWidth = 0
 let firefoxTrackedZoom = 1
 let cachedZoom = 1
+let cachedRootFontScale = 1
 let listening = false
 let wheelSyncTimer: number | undefined
-const listeners = new Set<(zoom: number) => void>()
+const listeners = new Set<(state: { zoom: number; rootFontScale: number }) => void>()
 
 function isFirefox() {
   return (
@@ -99,9 +101,25 @@ function applyFirefoxZoomStep(direction: "in" | "out" | "reset") {
   )
 }
 
+function measureRootFontScale() {
+  if (typeof window === "undefined" || typeof document === "undefined") return 1
+
+  const raw = window.getComputedStyle(document.documentElement).fontSize
+  const current = Number.parseFloat(raw)
+  if (!Number.isFinite(current) || current <= 0) return 1
+
+  if (baselineRootFontSize === null) {
+    baselineRootFontSize = current
+  }
+
+  return clampZoom(current / baselineRootFontSize)
+}
+
 function publishZoom(reconcileFirefox = true) {
   cachedZoom = measureBrowserZoom(reconcileFirefox)
-  listeners.forEach((listener) => listener(cachedZoom))
+  cachedRootFontScale = measureRootFontScale()
+  const snapshot = { zoom: cachedZoom, rootFontScale: cachedRootFontScale }
+  listeners.forEach((listener) => listener(snapshot))
 }
 
 function scheduleFirefoxWheelSync() {
@@ -131,6 +149,7 @@ function handleWheel(event: WheelEvent) {
   }
 
   window.requestAnimationFrame(() => publishZoom(true))
+  scheduleFirefoxWheelSync()
 }
 
 function handleKeyDown(event: KeyboardEvent) {
@@ -144,6 +163,7 @@ function handleKeyDown(event: KeyboardEvent) {
     } else if (event.key === "0" || event.code === "Digit0") {
       applyFirefoxZoomStep("reset")
       baselineRatio = null
+      baselineRootFontSize = null
     } else {
       return
     }
@@ -155,6 +175,7 @@ function handleKeyDown(event: KeyboardEvent) {
 
   if (event.key === "0" || event.code === "Digit0") {
     baselineRatio = null
+    baselineRootFontSize = null
     publishZoom(true)
   }
 }
@@ -170,18 +191,25 @@ function ensureListening() {
   window.addEventListener("keydown", handleKeyDown)
 }
 
-export function useBrowserZoom() {
-  const [zoom, setZoom] = useState(cachedZoom)
+export function useBrowserZoomState() {
+  const [state, setState] = useState({
+    zoom: cachedZoom,
+    rootFontScale: cachedRootFontScale,
+  })
 
   useEffect(() => {
     ensureListening()
-    listeners.add(setZoom)
-    setZoom(cachedZoom)
+    listeners.add(setState)
+    setState({ zoom: cachedZoom, rootFontScale: cachedRootFontScale })
 
     return () => {
-      listeners.delete(setZoom)
+      listeners.delete(setState)
     }
   }, [])
 
-  return zoom
+  return state
+}
+
+export function useBrowserZoom() {
+  return useBrowserZoomState().zoom
 }

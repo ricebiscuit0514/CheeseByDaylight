@@ -1,7 +1,7 @@
 "use client"
 
 import type { CSSProperties, ReactNode } from "react"
-import { useBrowserZoom } from "@/hooks/use-browser-zoom"
+import { useBrowserZoomState } from "@/hooks/use-browser-zoom"
 import { cn } from "@/lib/utils"
 
 type ZoomCompensatedProps = {
@@ -15,8 +15,9 @@ export function ZoomCompensated({
   className,
   origin = "bottom left",
 }: ZoomCompensatedProps) {
-  const browserZoom = useBrowserZoom()
-  const needsCompensation = Math.abs(browserZoom - 1) > 0.01
+  const { zoom, rootFontScale } = useBrowserZoomState()
+  const effectiveZoom = zoom * rootFontScale
+  const needsCompensation = Math.abs(effectiveZoom - 1) > 0.01
 
   return (
     <div
@@ -24,7 +25,7 @@ export function ZoomCompensated({
       style={
         needsCompensation
           ? {
-              transform: `scale(${1 / browserZoom})`,
+              transform: `scale(${1 / effectiveZoom})`,
               transformOrigin: origin,
             }
           : undefined
